@@ -13,7 +13,7 @@ They’re closely related but **not the same test**—they answer different ques
 
 ## 1) Chi-square *goodness-of-fit* (GOF)
 
-**One variable only**
+**One categorical variable only**
 
 * Question:
 
@@ -121,7 +121,7 @@ Ask:
 
 ---
 
-## One-line summary (good for teaching)
+## One-line summary
 
 > “Goodness-of-fit tests one variable against a theoretical distribution, while the chi-square test of independence checks whether two categorical variables are related.”
 
