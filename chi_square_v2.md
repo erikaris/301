@@ -6,13 +6,115 @@ This tutorial explains how to choose a test, run it in SPSS and R, and interpret
 
 ## 1. Which chi-square test should you use?
 
-| Test | Research question | Example |
-|---|---|---|
-| Goodness-of-fit | Does one categorical variable follow specified proportions? | Are patients equally distributed across three severity levels? |
-| Independence | Are two categorical variables associated? | Is education associated with voting? |
-| Homogeneity | Is the distribution of a categorical response the same across independent populations? | Does policy support differ between regions? |
+| Test | Research question | Null hypothesis (H₀) | Alternative hypothesis (H₁) | Example |
+|---|---|---|---|---|
+| Goodness-of-fit | Does one categorical variable follow specified proportions? | The population proportions follow the specified distribution. | At least one population proportion differs from its specified value. | Are patients equally distributed across three severity levels? |
+| Independence | Are two categorical variables associated? | The two variables are independent (no association). | The two variables are not independent (there is an association). | Is education associated with voting? |
+| Homogeneity | Is the distribution of a categorical response the same across independent populations? | The response distribution is the same across all populations. | The response distribution differs between at least two populations. | Does policy support differ between regions? |
 
-Independence and homogeneity use the same calculation, but their research questions and sampling designs differ. Goodness-of-fit requires a meaningful, specified distribution to compare against.
+### Goodness-of-fit versus homogeneity: what is being compared?
+
+Both tests compare categorical distributions, but the key difference is where the expected proportions come from.
+
+| Feature | Goodness-of-fit | Homogeneity |
+|---|---|---|
+| Comparison | One observed distribution against a specified distribution | Observed distributions across independent groups |
+| Expected proportions | Specified in advance | Estimated from the pooled data under H₀ |
+| Example question | Are three political parties equally popular? | Are political party preferences distributed in the same way across regions? |
+
+**Goodness-of-fit example:** Survey 120 people and observe 60, 30 and 30 supporters of parties A, B and C. To test equal popularity, specify expected proportions of one-third each (40 respondents per party).
+
+- **H₀:** All three parties have equal population support.
+- **H₁:** At least one party's population proportion differs from one-third.
+
+The specified proportions need not be equal: a researcher could instead test a predefined distribution of 50%, 30% and 20%.
+
+**Homogeneity example:** Independently sample 100 people from each of three regions.
+
+| Region | Party A | Party B | Party C | Total |
+|---|---:|---:|---:|---:|
+| North | 50 | 30 | 20 | 100 |
+| Midlands | 30 | 40 | 30 | 100 |
+| South | 20 | 30 | 50 | 100 |
+| Total | 100 | 100 | 100 | 300 |
+
+- **H₀:** The distribution of party preferences is the same across all three regions.
+- **H₁:** The distribution differs between at least two regions.
+
+Under H₀, the expected proportions are calculated from the pooled sample. Here, each party has 100 out of 300 supporters, so the expected count is 33.33 per party in each region. The pooled proportions happen to be equal in this example, but they need not be. The test asks whether the regions share a common distribution, not whether parties are equally popular.
+
+**Quick way to remember:** Goodness-of-fit asks whether a distribution matches specified proportions; independence asks whether two categorical variables are associated; homogeneity asks whether independent populations share the same distribution.
+
+### Are these three tests mathematically different?
+
+All three tests use the same Pearson chi-square statistic:
+
+```math
+\chi^2=\sum\frac{(O-E)^2}{E}
+```
+
+However, goodness-of-fit differs in how expected frequencies and degrees of freedom are calculated. Independence and homogeneity are mathematically identical: for the same contingency table and test settings, they produce the same statistic, degrees of freedom and p-value. Their main differences lie in the research question, sampling design, hypotheses and interpretation.
+
+| Component | Goodness-of-fit | Independence | Homogeneity |
+|---|---|---|---|
+| Sampling design | One sample, one categorical variable | One sample, two categorical variables | Independent samples from different groups or populations |
+| Main objective | Compare with specified proportions | Test association | Compare response distributions across groups |
+| Expected frequency | $`E_i=Np_i`$ | $`E_{ij}=R_iC_j/N`$ | $`E_{ij}=R_iC_j/N`$ |
+| Degrees of freedom | $`k-1`$ (see note below) | $`(r-1)(c-1)`$ | $`(r-1)(c-1)`$ |
+| Reference distribution | Chi-square | Chi-square | Chi-square |
+| SPSS | Chi-Square (Legacy Dialogs) | Crosstabs | Crosstabs |
+| R | `chisq.test()` | `chisq.test()` | `chisq.test()` |
+
+Here, N is the total sample size, pᵢ is the hypothesised proportion for category i, Rᵢ is the row total, Cⱼ is the column total, k is the number of categories, and r and c are the numbers of rows and columns. The goodness-of-fit degrees of freedom assume that the probabilities are fully specified in advance; adjustments may be necessary when parameters are estimated from the data.
+
+### Independence versus homogeneity: same data, different study designs
+
+Suppose we observe the following data:
+
+| Region | Support policy | Oppose policy | Total |
+|---|---:|---:|---:|
+| North | 30 | 20 | 50 |
+| South | 20 | 30 | 50 |
+| Total | 50 | 50 | 100 |
+
+**Scenario A: Test of independence**
+
+A researcher randomly samples 100 people from a national population and records their region of residence and policy preference.
+
+- Research question: Is region of residence associated with policy preference?
+- **H₀:** Region of residence and policy preference are independent.
+- **H₁:** Region of residence and policy preference are associated.
+
+**Scenario B: Test of homogeneity**
+
+A researcher independently samples 50 respondents from the North and 50 from the South and records their policy preferences.
+
+- Research question: Is the distribution of policy preferences the same across regions?
+- **H₀:** The distribution of policy preferences is the same across regions.
+- **H₁:** The distribution of policy preferences differs between regions.
+
+In both scenarios, every expected cell count is 25. The results are identical using Pearson's test without Yates' continuity correction:
+
+| Statistic | Independence | Homogeneity |
+|---|---:|---:|
+| Chi-square | 4.000 | 4.000 |
+| Degrees of freedom | 1 | 1 |
+| p-value | .0455 | .0455 |
+| Cramér's V | .200 | .200 |
+| Decision at α = .05 | Reject H₀ | Reject H₀ |
+
+```r
+# Enter the observed counts row by row
+regions <- matrix(c(30, 20, 20, 30), nrow = 2, byrow = TRUE)
+# Run the uncorrected Pearson chi-square test for either study design
+chisq.test(regions, correct = FALSE)
+```
+
+**Reporting independence:** There was a statistically significant association between region of residence and policy preference, χ²(1, N = 100) = 4.00, p = .046, V = .20.
+
+**Reporting homogeneity:** The distribution of policy preferences differed significantly between regions, χ²(1, N = 100) = 4.00, p = .046, V = .20.
+
+In both cases, 60% of northern respondents supported the policy, compared with 40% of southern respondents. The substantive pattern is the same; the study design determines how we frame the inference.
 
 For paired binary observations (e.g. the same people before and after an intervention), use McNemar's test. For small independent contingency tables, consider Fisher's exact test.
 
@@ -21,9 +123,7 @@ For paired binary observations (e.g. the same people before and after an interve
 - **Observed counts (O):** the frequencies actually recorded in the data.
 - **Expected counts (E):** the frequencies predicted under the null hypothesis (H₀).
 
-Both Pearson chi-square tests use the following statistic:
-
-$$\chi^2=\sum\frac{(O-E)^2}{E}$$
+All three tests use the Pearson chi-square statistic introduced in Section 1. Each cell contributes $(O-E)^2/E$ to the total statistic.
 
 A larger statistic indicates a greater discrepancy between observed and expected counts, relative to the expected counts. The p-value also depends on the degrees of freedom.
 
@@ -124,11 +224,11 @@ Since p < .05, reject H₀. The distribution differs significantly from equal pr
 
 > A chi-square goodness-of-fit test indicated that patient severity differed from an equal distribution, χ²(2, N = 120) = 15.00, p < .001, w = .35. Mild cases were more common than expected (50% compared with 33.3%).
 
-## 5. Chi-square test of independence
+## 5. Chi-square tests of independence and homogeneity
 
 ### When to use it
 
-Use this test to investigate whether two categorical variables are associated. For example, is treatment type associated with recovery, or education with voting behaviour?
+Use the independence test to investigate whether two categorical variables are associated. Use the homogeneity test to compare a categorical response across independently sampled groups. The calculations, assumptions and software procedures below apply to both. See Section 1 for the distinction in study design and hypotheses.
 
 ### Worked example: education and voting
 
@@ -149,7 +249,9 @@ Suppose 150 independent respondents give the following responses.
 
 If the variables were independent, the expected voting proportion would be 60% in every education group. Calculate each expected count as:
 
-$$E=\frac{\text{row total}\times\text{column total}}{\text{grand total}}$$
+```math
+E=\frac{\text{row total}\times\text{column total}}{\text{grand total}}
+```
 
 For secondary education and voted: E = 50 × 90 / 150 = 30. For secondary education and did not vote: E = 50 × 60 / 150 = 20.
 
@@ -161,7 +263,9 @@ For secondary education and voted: E = 50 × 90 / 150 = 30. For secondary educat
 
 All expected counts are ≥ 5. Substituting the six observed and expected counts into the chi-square formula gives:
 
-$$\chi^2=3.333+5+0+0+3.333+5=16.667$$
+```math
+\chi^2=3.333+5+0+0+3.333+5=16.667
+```
 
 Degrees of freedom = (rows − 1)(columns − 1) = (3 − 1)(2 − 1) = 2. The p-value is .0002404.
 
@@ -251,7 +355,9 @@ chisq.test(votes, correct = FALSE)
 
 The p-value provides evidence against independence, but does not measure association strength. Cramér's V is an effect size for contingency tables:
 
-$$V=\sqrt{\frac{\chi^2}{N\min(r-1,c-1)}}$$
+```math
+V=\sqrt{\frac{\chi^2}{N\min(r-1,c-1)}}
+```
 
 V ranges from 0 to 1. For tables with a smaller dimension of two, .10, .30 and .50 are rough small, medium and large benchmarks. These are not universal cutoffs. Here V = .333, suggesting a moderate association by those conventions.
 
@@ -301,41 +407,7 @@ chisq.test(birds, correct = TRUE)
 
 In SPSS, follow the same Crosstabs procedure. R applies Yates' continuity correction by default to 2 × 2 tables; use `correct = FALSE` to match SPSS's uncorrected Pearson row.
 
-## 6. Chi-square test of homogeneity
-
-### When to use it
-
-Use this test when independent samples are taken from different populations or groups and you want to compare the distribution of a categorical response across them.
-
-**Research question:** Is the distribution of policy support the same in two regions?
-
-**H₀:** The population proportions of support and opposition are the same in both regions.
-
-**H₁:** The distribution of support and opposition differs between regions.
-
-| Region | Support | Oppose | Total |
-|---|---:|---:|---:|
-| A | 40 | 10 | 50 |
-| B | 25 | 25 | 50 |
-
-Expected counts in each row are 32.5 and 17.5. Pearson χ² = 9.8901, df = 1, p ≈ .00166, V ≈ .314. Use the same SPSS Crosstabs procedure as for independence (region in Rows, response in Columns).
-
-```r
-# Enter counts from two independently sampled regions
-regions <- matrix(c(40, 10, 25, 25), nrow = 2, byrow = TRUE)
-# Compare the response distributions without Yates correction
-result <- chisq.test(regions, correct = FALSE)
-# Print the chi-square result
-result
-# Inspect expected frequencies
-result$expected
-# Compare within-region proportions
-prop.table(regions, 1)
-```
-
-Reject H₀. The proportions differ between regions: 80% support in region A and 50% in region B. Report χ²(1, N = 100) = 9.89, p = .002, V = .31.
-
-## 7. What if expected counts are too small? Fisher's exact test
+## 6. What if expected counts are too small? Fisher's exact test
 
 Fisher's exact test is an alternative to the Pearson test for sparse independent contingency tables.
 
@@ -372,7 +444,7 @@ chisq.test(small, simulate.p.value = TRUE, B = 100000)
 
 Choose the method based on the data and design, not which p-value is significant.
 
-## 8. What if the observations are paired? McNemar's test
+## 7. What if the observations are paired? McNemar's test
 
 Use McNemar's test for paired binary responses, such as policy support before and after a debate among the same respondents.
 
@@ -398,7 +470,7 @@ binom.test(5, 20, p = 0.5)
 
 In SPSS, select **Analyze → Descriptive Statistics → Crosstabs → Statistics → McNemar**. Use the same participant's before and after responses as the two variables. Reject H₀ at .05: support increased from 25/60 (41.7%) to 35/60 (58.3%). Do not use an ordinary independence test for these paired observations.
 
-## 9. Chi-square or regression?
+## 8. Chi-square or regression?
 
 | Research question | Suggested method |
 |---|---|
@@ -409,7 +481,7 @@ In SPSS, select **Analyze → Descriptive Statistics → Crosstabs → Statistic
 
 A basic chi-square test does not adjust for covariates. Regression can estimate adjusted associations and include interactions. Neither method automatically establishes causation.
 
-## 10. Quick reference: common questions
+## 9. Quick reference: common questions
 
 | Question | Answer |
 |---|---|
