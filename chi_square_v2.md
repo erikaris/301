@@ -1,8 +1,8 @@
-# Chi-square tests: a practical guide for beginners (with SPSS and R)
+# Chi-square tests: a practical guide for beginners (by hand, in SPSS and in R)
 
 How do we find out whether two categorical variables are associated? How do we test whether the frequencies in a dataset follow an expected distribution? Chi-square (χ²) tests help answer these questions by comparing observed counts with counts expected under a null hypothesis.
 
-This tutorial explains how to choose a test, run it in SPSS and R, and interpret the results. All datasets are hypothetical.
+This tutorial explains how to choose a test, calculate it by hand, run it in SPSS and R, and interpret the results. All datasets are hypothetical.
 
 ## 1. Which chi-square test should you use?
 
@@ -93,7 +93,17 @@ A researcher independently samples 50 respondents from the North and 50 from the
 - **H₀:** The distribution of policy preferences is the same across regions.
 - **H₁:** The distribution of policy preferences differs between regions.
 
-In both scenarios, every expected cell count is 25. The results are identical using Pearson's test without Yates' continuity correction:
+**Calculation by hand (both scenarios)**
+
+Each expected count is $`50\times50/100=25`$. All four cells differ from their expected counts by 5 in absolute terms.
+
+```math
+\chi^2=\frac{(30-25)^2}{25}+\frac{(20-25)^2}{25}+\frac{(20-25)^2}{25}+\frac{(30-25)^2}{25}=4
+```
+
+Degrees of freedom = (2 − 1)(2 − 1) = 1. At the 5% significance level, the critical value is 3.841. Since 4 > 3.841, reject H₀. A chi-square table gives .025 < p < .05; software gives p = .0455.
+
+The results are identical using Pearson's test without Yates' continuity correction:
 
 | Statistic | Independence | Homogeneity |
 |---|---:|---:|
@@ -134,6 +144,24 @@ Choose a significance level before analysing the data (commonly α = 0.05). A p-
 
 A nonsignificant result does not prove H₀, and a significant result does not establish causation or practical importance.
 
+### How to make a decision by hand: chi-square critical values
+
+After calculating the statistic and degrees of freedom, use a chi-square distribution table. The column headings below give **upper-tail probabilities**, not cumulative probabilities.
+
+| Degrees of freedom | .10 | .05 | .025 | .01 | .001 |
+|---:|---:|---:|---:|---:|---:|
+| 1 | 2.706 | 3.841 | 5.024 | 6.635 | 10.828 |
+| 2 | 4.605 | 5.991 | 7.378 | 9.210 | 13.816 |
+| 3 | 6.251 | 7.815 | 9.348 | 11.345 | 16.266 |
+| 4 | 7.779 | 9.488 | 11.143 | 13.277 | 18.467 |
+| 5 | 9.236 | 11.070 | 12.833 | 15.086 | 20.515 |
+| 6 | 10.645 | 12.592 | 14.449 | 16.812 | 22.458 |
+
+At α = .05, find the critical value in the .05 column for your degrees of freedom. Reject H₀ if the calculated statistic is at least as large as the exact critical value (allow for rounding); otherwise fail to reject H₀.
+
+You can also bracket the p-value using the other columns. For example, a statistic of 8 with 2 degrees of freedom lies between 7.378 and 9.210, so .01 < p < .025. A printed table usually gives a range, not an exact p-value. Use SPSS or R for the exact numerical tail probability.
+
+
 ## 3. Assumptions to check
 
 | Assumption | What to check |
@@ -159,7 +187,17 @@ Use this test when you have one categorical variable and want to compare its obs
 
 **H₁:** At least one population proportion differs from its hypothesised value.
 
-Suppose we observe 120 independent patients. If the three categories are equally common, we expect 120 × 1/3 = 40 patients in each category.
+Suppose we observe 120 independent patients, with 60 mild, 30 moderate and 30 severe cases.
+
+### How to calculate it by hand
+
+**Step 1: Calculate the expected counts.** Under H₀, each category has probability 1/3.
+
+```math
+E_i=Np_i=120\times\frac{1}{3}=40
+```
+
+**Step 2: Calculate each category's contribution.** Subtract expected from observed, square the difference, and divide by the expected count.
 
 | Severity | Observed | Expected | (O − E)²/E |
 |---|---:|---:|---:|
@@ -168,9 +206,29 @@ Suppose we observe 120 independent patients. If the three categories are equally
 | Severe | 30 | 40 | 2.5 |
 | Total | 120 | 120 | 15.0 |
 
-Expected counts are calculated as E = N × hypothesised proportion. All are above 5.
+All expected counts are above 5.
 
-χ² = 15; degrees of freedom = 3 − 1 = 2; p = 0.0005531. The degrees-of-freedom formula k − 1 assumes the probabilities are fully specified in advance.
+**Step 3: Add the contributions.**
+
+```math
+\chi^2=\frac{(60-40)^2}{40}+\frac{(30-40)^2}{40}+\frac{(30-40)^2}{40}=10+2.5+2.5=15
+```
+
+**Step 4: Calculate degrees of freedom.**
+
+```math
+df=k-1=3-1=2
+```
+
+This formula assumes the probabilities are fully specified in advance.
+
+**Step 5: Compare with the critical value.** For df = 2 and α = .05, the critical value is 5.991. Since 15 > 5.991, reject H₀. The statistic also exceeds 13.816 (the .001 critical value), so p < .001. Software gives p = 0.0005531.
+
+**Step 6: Calculate the effect size (Cohen's w).**
+
+```math
+w=\sqrt{\frac{\chi^2}{N}}=\sqrt{\frac{15}{120}}=0.354
+```
 
 ### How to run it in SPSS
 
@@ -247,7 +305,9 @@ Suppose 150 independent respondents give the following responses.
 | University | 40 | 10 | 50 | 80% |
 | Total | 90 | 60 | 150 | 60% |
 
-If the variables were independent, the expected voting proportion would be 60% in every education group. Calculate each expected count as:
+### How to calculate it by hand
+
+**Step 1: Calculate the expected counts.** If the variables were independent, the expected voting proportion would be 60% in every education group. Calculate each expected count as:
 
 ```math
 E=\frac{\text{row total}\times\text{column total}}{\text{grand total}}
@@ -261,13 +321,40 @@ For secondary education and voted: E = 50 × 90 / 150 = 30. For secondary educat
 | Further | 30 | 20 |
 | University | 30 | 20 |
 
-All expected counts are ≥ 5. Substituting the six observed and expected counts into the chi-square formula gives:
+All expected counts are ≥ 5.
+
+**Step 2: Calculate the contribution of each cell.**
+
+| Education | Voting response | O | E | (O − E)²/E |
+|---|---|---:|---:|---:|
+| Secondary | Voted | 20 | 30 | 100/30 = 3.333 |
+| Secondary | Did not vote | 30 | 20 | 100/20 = 5 |
+| Further | Voted | 30 | 30 | 0 |
+| Further | Did not vote | 20 | 20 | 0 |
+| University | Voted | 40 | 30 | 100/30 = 3.333 |
+| University | Did not vote | 10 | 20 | 100/20 = 5 |
+
+**Step 3: Add the contributions.** Keep unrounded values until the final calculation.
 
 ```math
-\chi^2=3.333+5+0+0+3.333+5=16.667
+\chi^2=\frac{100}{30}+\frac{100}{20}+0+0+\frac{100}{30}+\frac{100}{20}=16.667
 ```
 
-Degrees of freedom = (rows − 1)(columns − 1) = (3 − 1)(2 − 1) = 2. The p-value is .0002404.
+**Step 4: Calculate degrees of freedom.**
+
+```math
+df=(r-1)(c-1)=(3-1)(2-1)=2
+```
+
+**Step 5: Compare with the critical value.** At α = .05 with df = 2, the critical value is 5.991. Since 16.667 > 5.991, reject H₀. The statistic exceeds 13.816, so p < .001. Software gives p = .0002404.
+
+**Step 6: Calculate Cramér's V.**
+
+```math
+V=\sqrt{\frac{16.6667}{150\times\min(3-1,2-1)}}=0.333
+```
+
+This is the same calculation for a test of homogeneity if the education groups were independently sampled.
 
 ### How to run it in SPSS
 
@@ -394,7 +481,25 @@ This is an association, not proof that education causes people to vote.
 | Male | 30 | 10 | 40 |
 | Female | 15 | 25 | 40 |
 
-Expected counts in both rows are 22.5 and 17.5. Assuming independent birds, Pearson χ²(1, N = 80) = 11.429, p = .000723, V = .378. Aggression was observed in 75% of male and 37.5% of female pigeons. The sample odds ratio is (30 × 25)/(10 × 15) = 5.
+**Calculation by hand:** The column totals are 45 and 35, and both row totals are 40. The grand total is 80.
+
+```math
+E_{\text{Male, aggressive}}=\frac{40\times45}{80}=22.5
+```
+
+```math
+E_{\text{Male, not aggressive}}=\frac{40\times35}{80}=17.5
+```
+
+The expected counts for female pigeons are identical because the row totals are equal.
+
+```math
+\chi^2=\frac{(30-22.5)^2}{22.5}+\frac{(10-17.5)^2}{17.5}+\frac{(15-22.5)^2}{22.5}+\frac{(25-17.5)^2}{17.5}=11.429
+```
+
+Degrees of freedom = (2 − 1)(2 − 1) = 1. Since 11.429 exceeds the .05 critical value of 3.841, reject H₀. It also exceeds 10.828, so p < .001.
+
+Assuming independent birds, Pearson χ²(1, N = 80) = 11.429, p = .000723, V = .378. Aggression was observed in 75% of male and 37.5% of female pigeons. The sample odds ratio is (30 × 25)/(10 × 15) = 5.
 
 ```r
 # Enter counts for the two sex categories
@@ -421,6 +526,20 @@ Fisher's exact test is an alternative to the Pearson test for sparse independent
 | No university | 3 | 7 |
 
 Expected counts in each row are 5.5 and 4.5. Half the cells are below 5, so Fisher's exact test is a sensible choice.
+
+**Calculation by hand (optional):** Unlike Pearson's test, Fisher's exact test uses the hypergeometric distribution, not a chi-square critical-value table. With the margins fixed, the probability of observing exactly 8 university voters is:
+
+```math
+P(X=8)=\frac{\binom{11}{8}\binom{9}{2}}{\binom{20}{10}}=\frac{5940}{184756}\approx0.03215
+```
+
+For the usual two-sided Fisher test, sum the probabilities of all tables with probability no greater than the observed table. Here these correspond to X = 1, 2, 3, 8, 9 and 10:
+
+```math
+p=\frac{11+495+5940+5940+495+11}{184756}\approx0.06978
+```
+
+For larger tables, software is much more practical.
 
 ```r
 # Enter the sparse table
@@ -457,7 +576,15 @@ Use McNemar's test for paired binary responses, such as policy support before an
 | Support | 20 | 5 |
 | Oppose | 15 | 20 |
 
-Only the discordant pairs (5 and 15) contribute to the test. The continuity-corrected McNemar statistic is 4.05, df = 1, p = .0442; the exact binomial alternative gives p = .04139.
+Only the discordant pairs (5 and 15) contribute to the test.
+
+**Calculation by hand:** Let b = 5 (support to oppose) and c = 15 (oppose to support). The continuity-corrected statistic is:
+
+```math
+\chi^2=\frac{(|b-c|-1)^2}{b+c}=\frac{(10-1)^2}{20}=4.05
+```
+
+With df = 1, 4.05 exceeds the .05 critical value of 3.841, so reject H₀. The p-value is .0442. The uncorrected statistic is 5.00; the exact binomial alternative gives p = .04139.
 
 ```r
 # Enter the paired transition table
